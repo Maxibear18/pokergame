@@ -109,7 +109,11 @@
         deck = [];
         for (const r of ranks) {
           for (const s of suits) {
-            deck.push("Cards/" + r + "_" + s + ".jpg");
+            let name = r + "_" + s + ".jpg";
+            if (r === "ace" && s === "hearts") {
+              name = "ace_heart.jpg";
+            }
+            deck.push("Cards/" + name);
           }
         }
       }
