@@ -1,5 +1,8 @@
+// cards.ts
+//exports the suits
 export type Suit = "clubs" | "diamonds" | "hearts" | "spades";
 
+//exports the ranks
 export type Rank =
   | "2"
   | "3"
@@ -15,13 +18,15 @@ export type Rank =
   | "K"
   | "A";
 
+//exports the card interface
 export interface Card {
   rank: Rank;
   suit: Suit;
 }
-
+//suits array
 const SUITS: Suit[] = ["clubs", "diamonds", "hearts", "spades"];
 
+//rank array
 const RANKS: Rank[] = [
   "2",
   "3",
