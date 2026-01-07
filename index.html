@@ -18,13 +18,21 @@
       .table-wrapper {
         box-sizing: border-box;
         height: 100vh;
+        position: relative;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
+        justify-content: flex-end;
         align-items: center;
-        padding: 24px 0 40px 0;
+        padding: 0 0 40px 0;
       }
-      .community,
+      .community {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        gap: 20px;
+      }
       .player-hand {
         display: flex;
         gap: 20px;
@@ -35,10 +43,21 @@
         height: auto;
         border-radius: 4px;
       }
+      .player-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
       .player-row {
         display: flex;
         align-items: center;
-        gap: 16px;
+        gap: 12px;
+      }
+      #status {
+        color: white;
+        font-size: 20px;
+        min-height: 24px;
       }
       button {
         padding: 8px 16px;
@@ -49,7 +68,6 @@
   </head>
   <body>
     <div class="table-wrapper">
-      <div></div>
       <div class="community">
         <img id="comm1" />
         <img id="comm2" />
@@ -57,12 +75,16 @@
         <img id="comm4" />
         <img id="comm5" />
       </div>
-      <div class="player-row">
-        <div class="player-hand">
-          <img id="p1" />
-          <img id="p2" />
+      <div class="player-area">
+        <div id="status"></div>
+        <div class="player-row">
+          <div class="player-hand">
+            <img id="p1" />
+            <img id="p2" />
+          </div>
+          <button id="checkButton">Check</button>
+          <button id="resetButton">Reset</button>
         </div>
-        <button id="checkButton">Check</button>
       </div>
     </div>
     <script>
@@ -82,10 +104,13 @@
         "ace"
       ];
       const suits = ["clubs", "diamonds", "hearts", "spades"];
-      const deck = [];
-      for (const r of ranks) {
-        for (const s of suits) {
-          deck.push("Cards/" + r + "_" + s + ".jpg");
+      let deck = [];
+      function buildDeck() {
+        deck = [];
+        for (const r of ranks) {
+          for (const s of suits) {
+            deck.push("Cards/" + r + "_" + s + ".jpg");
+          }
         }
       }
       function draw(n, dest) {
@@ -94,17 +119,163 @@
           dest.push(deck.splice(index, 1)[0]);
         }
       }
-      const community = [];
-      const player = [];
-      draw(3, community);
-      draw(2, player);
-      document.getElementById("comm1").src = community[0];
-      document.getElementById("comm2").src = community[1];
-      document.getElementById("comm3").src = community[2];
-      document.getElementById("p1").src = player[0];
-      document.getElementById("p2").src = player[1];
+      let community = [];
+      let player = [];
+      function dealNewHand() {
+        buildDeck();
+        community = [];
+        player = [];
+        draw(3, community);
+        draw(2, player);
+        document.getElementById("comm1").src = community[0];
+        document.getElementById("comm2").src = community[1];
+        document.getElementById("comm3").src = community[2];
+        document.getElementById("comm4").src = "";
+        document.getElementById("comm5").src = "";
+        document.getElementById("p1").src = player[0];
+        document.getElementById("p2").src = player[1];
+        nextCommunityIndex = 3;
+        updateStatus();
+      }
       let nextCommunityIndex = 3;
       const checkButton = document.getElementById("checkButton");
+      const resetButton = document.getElementById("resetButton");
+      const statusBox = document.getElementById("status");
+      function rankNumber(name) {
+        if (name === "jack") return 11;
+        if (name === "queen") return 12;
+        if (name === "king") return 13;
+        if (name === "ace") return 14;
+        return parseInt(name, 10);
+      }
+      function parseCard(path) {
+        const file = path.split("/").pop();
+        const noExt = file.replace(".jpg", "");
+        const parts = noExt.split("_");
+        return {
+          rank: rankNumber(parts[0]),
+          suit: parts[1]
+        };
+      }
+      function straightHigh(values) {
+        const uniq = Array.from(new Set(values)).sort(function (a, b) {
+          return a - b;
+        });
+        if (uniq.indexOf(14) !== -1 && uniq.indexOf(1) === -1) {
+          uniq.unshift(1);
+        }
+        let run = 1;
+        let best = null;
+        for (let i = 1; i < uniq.length; i++) {
+          if (uniq[i] === uniq[i - 1] + 1) {
+            run++;
+            if (run >= 5) {
+              best = uniq[i];
+            }
+          } else {
+            run = 1;
+          }
+        }
+        return best;
+      }
+      function evaluateFive(cards) {
+        const ranksVals = cards.map(function (c) {
+          return c.rank;
+        });
+        const byRank = {};
+        for (const v of ranksVals) {
+          byRank[v] = (byRank[v] || 0) + 1;
+        }
+        const entries = Object.entries(byRank).map(function (e) {
+          return { rank: parseInt(e[0], 10), count: e[1] };
+        });
+        entries.sort(function (a, b) {
+          if (b.count !== a.count) return b.count - a.count;
+          return b.rank - a.rank;
+        });
+        const bySuit = {};
+        for (const c of cards) {
+          bySuit[c.suit] = (bySuit[c.suit] || 0) + 1;
+        }
+        let flushSuit = null;
+        for (const s in bySuit) {
+          if (bySuit[s] >= 5) flushSuit = s;
+        }
+        let isFlush = flushSuit !== null;
+        let straightHighVal = straightHigh(ranksVals);
+        if (isFlush) {
+          const flushCards = cards.filter(function (c) {
+            return c.suit === flushSuit;
+          });
+          const fh = straightHigh(
+            flushCards.map(function (c) {
+              return c.rank;
+            })
+          );
+          if (fh) {
+            const hasTen = flushCards.some(function (c) {
+              return c.rank === 10;
+            });
+            if (fh === 14 && hasTen) return "royal flush";
+            return "straight flush";
+          }
+        }
+        if (entries[0].count === 4) return "four of a kind";
+        if (entries[0].count === 3 && entries[1] && entries[1].count >= 2)
+          return "full house";
+        if (isFlush) return "flush";
+        if (straightHighVal) return "straight";
+        if (entries[0].count === 3) return "three of a kind";
+        if (entries[0].count === 2 && entries[1] && entries[1].count === 2)
+          return "two pair";
+        if (entries[0].count === 2) return "pair";
+        return "high card";
+      }
+      function bestHandName() {
+        const all = player.concat(community);
+        if (all.length < 5) {
+          return "";
+        }
+        const cardObjs = all.map(parseCard);
+        let best = null;
+        const namesOrder = [
+          "high card",
+          "pair",
+          "two pair",
+          "three of a kind",
+          "straight",
+          "flush",
+          "full house",
+          "four of a kind",
+          "straight flush",
+          "royal flush"
+        ];
+        for (let i = 0; i < cardObjs.length; i++) {
+          for (let j = i + 1; j < cardObjs.length; j++) {
+            const five = [];
+            for (let k = 0; k < cardObjs.length; k++) {
+              if (k !== i && k !== j) five.push(cardObjs[k]);
+            }
+            const name = evaluateFive(five);
+            if (!best) {
+              best = name;
+            } else if (
+              namesOrder.indexOf(name) > namesOrder.indexOf(best)
+            ) {
+              best = name;
+            }
+          }
+        }
+        return best || "";
+      }
+      function updateStatus() {
+        const name = bestHandName();
+        if (name) {
+          statusBox.textContent = name;
+        } else {
+          statusBox.textContent = "";
+        }
+      }
       checkButton.onclick = function () {
         if (nextCommunityIndex === 3) {
           draw(1, community);
@@ -115,7 +286,12 @@
           document.getElementById("comm5").src = community[4];
           nextCommunityIndex = 5;
         }
+        updateStatus();
       };
+      resetButton.onclick = function () {
+        dealNewHand();
+      };
+      dealNewHand();
     </script>
   </body>
 </html>
