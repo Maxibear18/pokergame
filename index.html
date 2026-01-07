@@ -4,32 +4,51 @@
     <meta charset="UTF-8" />
     <title>Poker Game</title>
     <style>
+      html,
       body {
         margin: 0;
         padding: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
         background-color: green;
-        height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
         font-family: Arial, sans-serif;
       }
-      .table {
+      .table-wrapper {
+        box-sizing: border-box;
+        height: 100vh;
         display: flex;
-        gap: 16px;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        padding: 24px 0 40px 0;
       }
-      .table img {
-        width: 80px;
+      .community,
+      .player-hand {
+        display: flex;
+        gap: 20px;
+      }
+      .community img,
+      .player-hand img {
+        width: 110px;
         height: auto;
         border-radius: 4px;
       }
     </style>
   </head>
   <body>
-    <div class="table">
-      <img id="card1" />
-      <img id="card2" />
-      <img id="card3" />
+    <div class="table-wrapper">
+      <div></div>
+      <div class="community">
+        <img id="comm1" />
+        <img id="comm2" />
+        <img id="comm3" />
+      </div>
+      <div class="player-hand">
+        <img id="p1" />
+        <img id="p2" />
+      </div>
     </div>
     <script>
       const ranks = [
@@ -51,25 +70,24 @@
       const deck = [];
       for (const r of ranks) {
         for (const s of suits) {
-          deck.push(r + "_" + s + ".jpg");
+          deck.push("Cards/" + r + "_" + s + ".jpg");
         }
       }
-      function randomCards(n) {
-        const result = [];
-        const used = new Set();
-        while (result.length < n) {
-          const i = Math.floor(Math.random() * deck.length);
-          if (!used.has(i)) {
-            used.add(i);
-            result.push(deck[i]);
-          }
+      function draw(n, dest) {
+        for (let i = 0; i < n; i++) {
+          const index = Math.floor(Math.random() * deck.length);
+          dest.push(deck.splice(index, 1)[0]);
         }
-        return result;
       }
-      const three = randomCards(3);
-      document.getElementById("card1").src = "Cards/" + three[0];
-      document.getElementById("card2").src = "Cards/" + three[1];
-      document.getElementById("card3").src = "Cards/" + three[2];
+      const community = [];
+      const player = [];
+      draw(3, community);
+      draw(2, player);
+      document.getElementById("comm1").src = community[0];
+      document.getElementById("comm2").src = community[1];
+      document.getElementById("comm3").src = community[2];
+      document.getElementById("p1").src = player[0];
+      document.getElementById("p2").src = player[1];
     </script>
   </body>
 </html>
