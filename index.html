@@ -9,12 +9,68 @@
         padding: 0;
         background-color: green;
         height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         font-family: Arial, sans-serif;
+      }
+      .table {
+        display: flex;
+        gap: 16px;
+      }
+      .table img {
+        width: 80px;
+        height: auto;
+        border-radius: 4px;
       }
     </style>
   </head>
   <body>
-    
+    <div class="table">
+      <img id="card1" />
+      <img id="card2" />
+      <img id="card3" />
+    </div>
+    <script>
+      const ranks = [
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "jack",
+        "queen",
+        "king",
+        "ace"
+      ];
+      const suits = ["clubs", "diamonds", "hearts", "spades"];
+      const deck = [];
+      for (const r of ranks) {
+        for (const s of suits) {
+          deck.push(r + "_" + s + ".jpg");
+        }
+      }
+      function randomCards(n) {
+        const result = [];
+        const used = new Set();
+        while (result.length < n) {
+          const i = Math.floor(Math.random() * deck.length);
+          if (!used.has(i)) {
+            used.add(i);
+            result.push(deck[i]);
+          }
+        }
+        return result;
+      }
+      const three = randomCards(3);
+      document.getElementById("card1").src = "Cards/" + three[0];
+      document.getElementById("card2").src = "Cards/" + three[1];
+      document.getElementById("card3").src = "Cards/" + three[2];
+    </script>
   </body>
 </html>
 
