@@ -35,6 +35,16 @@
         height: auto;
         border-radius: 4px;
       }
+      .player-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      button {
+        padding: 8px 16px;
+        font-size: 16px;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
@@ -44,10 +54,15 @@
         <img id="comm1" />
         <img id="comm2" />
         <img id="comm3" />
+        <img id="comm4" />
+        <img id="comm5" />
       </div>
-      <div class="player-hand">
-        <img id="p1" />
-        <img id="p2" />
+      <div class="player-row">
+        <div class="player-hand">
+          <img id="p1" />
+          <img id="p2" />
+        </div>
+        <button id="checkButton">Check</button>
       </div>
     </div>
     <script>
@@ -88,6 +103,19 @@
       document.getElementById("comm3").src = community[2];
       document.getElementById("p1").src = player[0];
       document.getElementById("p2").src = player[1];
+      let nextCommunityIndex = 3;
+      const checkButton = document.getElementById("checkButton");
+      checkButton.onclick = function () {
+        if (nextCommunityIndex === 3) {
+          draw(1, community);
+          document.getElementById("comm4").src = community[3];
+          nextCommunityIndex = 4;
+        } else if (nextCommunityIndex === 4) {
+          draw(1, community);
+          document.getElementById("comm5").src = community[4];
+          nextCommunityIndex = 5;
+        }
+      };
     </script>
   </body>
 </html>
